@@ -1,5 +1,10 @@
 # Composite profile implementation
 
+The application-independent parity contract is
+[MULTI_VERSION_CONTRACT.md](MULTI_VERSION_CONTRACT.md), mirrored in the companion
+fork. This document retains application-specific implementation history; older
+milestones below are not a current parity checklist.
+
 The November 5 single-file-assumption audit and its fixes are recorded in
 [COMPOSITE_SINGLE_FILE_AUDIT.md](COMPOSITE_SINGLE_FILE_AUDIT.md).
 
