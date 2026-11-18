@@ -315,6 +315,23 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
                 .Verify(v => v.DownloadNzb(It.IsAny<byte[]>(), filename, It.IsAny<string>(), It.IsAny<int>(), It.IsAny<SabnzbdSettings>()), Times.Once());
         }
 
+        [TestCase(false, SabnzbdPriority.Low)]
+        [TestCase(true, SabnzbdPriority.High)]
+        public async Task Download_should_use_high_priority_for_automatic_failure_retries(bool isFailureRetry, SabnzbdPriority expected)
+        {
+            GivenSuccessfulDownload();
+            var settings = (SabnzbdSettings)Subject.Definition.Settings;
+            settings.RecentMoviePriority = (int)SabnzbdPriority.Low;
+            settings.OlderMoviePriority = (int)SabnzbdPriority.Low;
+            var remote = CreateRemoteMovie();
+            remote.IsFailureRetry = isFailureRetry;
+
+            await Subject.Download(remote, CreateIndexer());
+
+            Mocker.GetMock<ISabnzbdProxy>()
+                .Verify(proxy => proxy.DownloadNzb(It.IsAny<byte[]>(), It.IsAny<string>(), It.IsAny<string>(), (int)expected, It.IsAny<SabnzbdSettings>()), Times.Once());
+        }
+
         [Test]
         public async Task Download_should_return_unique_id()
         {

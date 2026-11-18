@@ -127,6 +127,21 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         }
 
         [Test]
+        public void automatic_retry_updates_an_existing_pending_release_and_keeps_its_priority()
+        {
+            GivenHeldRelease(_release.Title, _release.Indexer, _release.PublishDate);
+            _remoteMovie.IsFailureRetry = true;
+            Subject.Add(_temporarilyRejected, PendingReleaseReason.Delay);
+
+            _remoteMovie.IsFailureRetry = false;
+            Subject.Add(_temporarilyRejected, PendingReleaseReason.Delay);
+
+            Assert.That(_heldReleases[0].AdditionalInfo.IsFailureRetry, Is.True);
+            Mocker.GetMock<IPendingReleaseRepository>().Verify(r => r.Update(_heldReleases[0]), Times.Once());
+            VerifyNoInsert();
+        }
+
+        [Test]
         public void should_not_add_if_it_is_the_same_release_from_the_same_indexer_twice()
         {
             GivenHeldRelease(_release.Title, _release.Indexer, _release.PublishDate, PendingReleaseReason.DownloadClientUnavailable);

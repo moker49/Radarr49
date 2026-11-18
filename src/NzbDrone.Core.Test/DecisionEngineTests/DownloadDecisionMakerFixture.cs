@@ -65,6 +65,16 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             Mocker.SetConstant<IEnumerable<IDownloadDecisionEngineSpecification>>(mocks.Select(c => c.Object));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void restores_failure_retry_intent_when_reprocessing_pending_releases(bool isFailureRetry)
+        {
+            GivenSpecifications(_pass1);
+            _reports[0].PendingIsFailureRetry = isFailureRetry;
+
+            Subject.GetRssDecision(_reports).Should().ContainSingle().Which.RemoteMovie.IsFailureRetry.Should().Be(isFailureRetry);
+        }
+
         [Test]
         public void should_call_all_specifications()
         {

@@ -23,5 +23,6 @@ namespace NzbDrone.Core.Download.Pending
     {
         public MovieMatchType MovieMatchType { get; set; }
         public ReleaseSourceType ReleaseSource { get; set; }
+        public bool IsFailureRetry { get; set; }
     }
 }

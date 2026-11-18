@@ -25,6 +25,27 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         }
 
         [Test]
+        public void retry_metadata_is_isolated_for_versions_sharing_a_release()
+        {
+            var release = new ReleaseInfo { IndexerId = 1 };
+            Mocker.GetMock<IIndexerStatusService>().Setup(s => s.GetBlockedProviders()).Returns(new List<IndexerStatus>());
+            Mocker.GetMock<IPendingReleaseRepository>().Setup(s => s.All()).Returns(new List<PendingRelease>
+            {
+                new PendingRelease { Release = release, MovieId = 2, MovieVersionId = 7,
+                    AdditionalInfo = new PendingReleaseAdditionalInfo { IsFailureRetry = true } },
+                new PendingRelease { Release = release, MovieId = 2, MovieVersionId = 8 }
+            });
+
+            var pending = Subject.GetPending();
+
+            pending[0].PendingMovieVersionId.Should().Be(7);
+            pending[0].PendingIsFailureRetry.Should().BeTrue();
+            pending[1].PendingMovieVersionId.Should().Be(8);
+            pending[1].PendingIsFailureRetry.Should().BeFalse();
+            release.PendingIsFailureRetry.Should().BeFalse();
+        }
+
+        [Test]
         public void should_not_ignore_pending_items_from_available_indexer()
         {
             Mocker.GetMock<IIndexerStatusService>()

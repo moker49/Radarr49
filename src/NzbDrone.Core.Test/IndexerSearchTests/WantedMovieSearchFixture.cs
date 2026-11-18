@@ -68,6 +68,15 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             Mocker.GetMock<ISearchForReleases>().Verify(s => s.MovieSearch(1, true, false), Times.Once());
             Assert.That(_selected.Single().RemoteMovie.MovieVersionId, Is.EqualTo(7));
+            Assert.That(_selected.Single().RemoteMovie.IsFailureRetry, Is.True);
+        }
+
+        [Test]
+        public void failure_retry_is_distinct_from_an_ordinary_queued_search_without_a_version()
+        {
+            var ids = new List<int> { 1 };
+            Assert.That(CommandEqualityComparer.Instance.Equals(new MoviesSearchCommand { MovieIds = ids },
+                new MoviesSearchCommand { MovieIds = ids, IsFailureRetry = true }), Is.False);
         }
 
         [Test]

@@ -51,6 +51,19 @@ namespace NzbDrone.Core.Parser.Model
         [JsonIgnore]
         public int? PendingMovieId { get; set; }
 
+        [JsonIgnore]
+        public bool PendingIsFailureRetry { get; set; }
+
+        public ReleaseInfo CloneForPending(int movieId, int? movieVersionId, PendingReleaseReason reason, bool isFailureRetry)
+        {
+            var copy = (ReleaseInfo)MemberwiseClone();
+            copy.PendingMovieId = movieId;
+            copy.PendingMovieVersionId = movieVersionId;
+            copy.PendingReleaseReason = reason;
+            copy.PendingIsFailureRetry = isFailureRetry;
+            return copy;
+        }
+
         internal ReleaseInfo CopyForVersion()
         {
             var context = (ReleaseInfo)MemberwiseClone();

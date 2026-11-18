@@ -57,7 +57,7 @@ namespace NzbDrone.Core.IndexerSearch
                 .Where(m => (m.Monitored && m.IsAvailable()) || userInvokedSearch)
                 .ToList();
 
-            SearchForBulkMovies(movies, userInvokedSearch, targetVersionId: message.MovieVersionId).GetAwaiter().GetResult();
+            SearchForBulkMovies(movies, userInvokedSearch, targetVersionId: message.MovieVersionId, isFailureRetry: message.IsFailureRetry).GetAwaiter().GetResult();
         }
 
         public void Execute(MissingMoviesSearchCommand message)
@@ -94,7 +94,7 @@ namespace NzbDrone.Core.IndexerSearch
             SearchForBulkMovies(movies, message.Trigger == CommandTrigger.Manual, WantedSearch.QualityCutoff).GetAwaiter().GetResult();
         }
 
-        private async Task SearchForBulkMovies(List<Movie> movies, bool userInvokedSearch, WantedSearch wanted = WantedSearch.None, int? targetVersionId = null)
+        private async Task SearchForBulkMovies(List<Movie> movies, bool userInvokedSearch, WantedSearch wanted = WantedSearch.None, int? targetVersionId = null, bool isFailureRetry = false)
         {
             _logger.ProgressInfo("Performing search for {0} movies", movies.Count);
             var downloadedCount = 0;
@@ -138,6 +138,7 @@ namespace NzbDrone.Core.IndexerSearch
                     decisions = decisions.Where(d => d.RemoteMovie.MovieVersionId == targetVersionId).ToList();
                 }
 
+                decisions.ForEach(decision => decision.RemoteMovie.IsFailureRetry |= isFailureRetry);
                 var processDecisions = await _processDownloadDecisions.ProcessDecisions(decisions);
 
                 downloadedCount += processDecisions.Grabbed.Count;

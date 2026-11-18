@@ -339,6 +339,23 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.NzbgetTests
             items.First().Status.Should().Be(DownloadItemStatus.Failed);
         }
 
+        [TestCase(false, NzbgetPriority.Low)]
+        [TestCase(true, NzbgetPriority.High)]
+        public async Task Download_should_use_high_priority_for_automatic_failure_retries(bool isFailureRetry, NzbgetPriority expected)
+        {
+            GivenSuccessfulDownload();
+            var settings = (NzbgetSettings)Subject.Definition.Settings;
+            settings.RecentMoviePriority = (int)NzbgetPriority.Low;
+            settings.OlderMoviePriority = (int)NzbgetPriority.Low;
+            var remote = CreateRemoteMovie();
+            remote.IsFailureRetry = isFailureRetry;
+
+            await Subject.Download(remote, CreateIndexer());
+
+            Mocker.GetMock<INzbgetProxy>()
+                .Verify(proxy => proxy.DownloadNzb(It.IsAny<byte[]>(), It.IsAny<string>(), It.IsAny<string>(), (int)expected, It.IsAny<bool>(), It.IsAny<NzbgetSettings>()), Times.Once());
+        }
+
         [Test]
         public async Task Download_should_return_unique_id()
         {

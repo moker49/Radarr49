@@ -111,6 +111,13 @@ namespace NzbDrone.Core.Download.Pending
                     if (matchingReports.Any())
                     {
                         var matchingReport = matchingReports.First();
+                        var isFailureRetry = decision.RemoteMovie.IsFailureRetry || matchingReports.Any(report => report.AdditionalInfo?.IsFailureRetry == true);
+                        if (isFailureRetry && matchingReport.AdditionalInfo?.IsFailureRetry != true)
+                        {
+                            matchingReport.AdditionalInfo ??= new PendingReleaseAdditionalInfo();
+                            matchingReport.AdditionalInfo.IsFailureRetry = true;
+                            _repository.Update(matchingReport);
+                        }
 
                         if (matchingReport.Reason != reason)
                         {
@@ -153,15 +160,7 @@ namespace NzbDrone.Core.Download.Pending
         public List<ReleaseInfo> GetPending()
         {
             var releases = _repository.All().Select(p =>
-            {
-                var release = p.Release;
-
-                release.PendingReleaseReason = p.Reason;
-                release.PendingMovieVersionId = p.MovieVersionId;
-                release.PendingMovieId = p.MovieId;
-
-                return release;
-            }).ToList();
+                p.Release.CloneForPending(p.MovieId, p.MovieVersionId, p.Reason, p.AdditionalInfo?.IsFailureRetry == true)).ToList();
 
             if (releases.Any())
             {
@@ -300,6 +299,7 @@ namespace NzbDrone.Core.Download.Pending
                     MovieVersionId = release.MovieVersionId,
                     MovieMatchType = release.AdditionalInfo?.MovieMatchType ?? MovieMatchType.Unknown,
                     ReleaseSource = release.AdditionalInfo?.ReleaseSource ?? ReleaseSourceType.Unknown,
+                    IsFailureRetry = release.AdditionalInfo?.IsFailureRetry == true,
                     ParsedMovieInfo = release.ParsedMovieInfo,
                     Release = release.Release
                 };
@@ -395,7 +395,8 @@ namespace NzbDrone.Core.Download.Pending
                 AdditionalInfo = new PendingReleaseAdditionalInfo
                 {
                     MovieMatchType = decision.RemoteMovie.MovieMatchType,
-                    ReleaseSource = decision.RemoteMovie.ReleaseSource
+                    ReleaseSource = decision.RemoteMovie.ReleaseSource,
+                    IsFailureRetry = decision.RemoteMovie.IsFailureRetry
                 }
             };
 

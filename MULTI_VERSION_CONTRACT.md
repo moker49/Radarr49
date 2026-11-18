@@ -63,6 +63,7 @@ IDs, remaining limits, validation and commit in the application's parity plan.
 | I10 | Destination checksum mismatch has a separate, bounded local re-copy policy: quarantine the failed publication, restore a prior file where applicable, freshly verify the retained source against its recorded size/hash, then retry the copy once for that client/download/version. Persist enough history to enforce the bound after restart. A changed source, exhausted retry or other verification error requires inspection; it is not an automatic new-release search. |
 | I11 | Activity distinguishes waiting to import/copy, importing, waiting to verify, verifying, verification failure and inspection-required errors. Publish state updates when background stages change. Preserve the underlying failure and operation identity instead of replacing it with a generic assignment warning. |
 | I12 | Advanced import settings explain the automatic content-failure rules, 10% tolerance, version-specific blocklisting/replacement and governing Failed Download Handling settings. Clarify that these rules are informational, not editable switches, and that operational/unfinished imports require attention. Search reporting distinguishes zero returned releases from returned releases rejected by policy. |
+| I13 | Submit releases selected by automatic failed-download replacement to Usenet clients at High priority when per-job priority is supported. Preserve retry origin through pending-release reprocessing. Ordinary grabs use the configured priorities. Local re-copies follow I10. |
 
 ## Coverage rules for episode-oriented applications
 
@@ -103,6 +104,7 @@ results. Passing ordinary-path tests is not evidence for a managed version path.
 | A10 | Partial pack success followed by failed remaining contents preserves installed files/history and searches only outstanding units of that version. |
 | A11 | Cleanup respects removal/seeding settings, unavailable clients, retained/changed files, shared paths and metadata failures. |
 | A12 | UI/API report background stages, specific rejection/recovery reasons and zero-results versus policy rejection accurately. Documentation matches implemented behavior. |
+| A13 | Check the client submission priority for ordinary Usenet grabs and automatic failure replacements, including a replacement that passes through the pending queue. |
 
 Use isolated databases, generated media and local client/indexer test doubles for
 destructive and failure-injection scenarios. External-client, platform, database
