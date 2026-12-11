@@ -18,6 +18,12 @@ namespace NzbDrone.Core.Qualities
                 return matchingQuality;
             }
 
+            // HD and UHD Blu-ray discs share the same profile quality.
+            if (source == QualitySource.BLURAY && resolution == 2160 && modifier == Modifier.BRDISK)
+            {
+                return Quality.BRDISK;
+            }
+
             // Check for Source and Modifier Match for Qualities with Unknown Resolution
             var matchingQualitiesUnknownResolution = Quality.All.Where(q => q.Source == source && (q.Resolution == 0) && q.Modifier == modifier && q != Quality.Unknown).ToList();
 

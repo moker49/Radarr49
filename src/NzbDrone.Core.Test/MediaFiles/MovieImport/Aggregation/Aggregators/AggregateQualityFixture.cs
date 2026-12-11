@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using Moq;
+using NLog;
 using NUnit.Framework;
 using NzbDrone.Core.Download;
+using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.MediaFiles.MovieImport.Aggregation.Aggregators;
 using NzbDrone.Core.MediaFiles.MovieImport.Aggregation.Aggregators.Augmenters.Quality;
 using NzbDrone.Core.Parser;
@@ -101,6 +103,28 @@ namespace NzbDrone.Core.Test.MediaFiles.MovieImport.Aggregation.Aggregators
             result.Quality.SourceDetectionSource.Should().Be(QualityDetectionSource.Name);
             result.Quality.ResolutionDetectionSource.Should().Be(QualityDetectionSource.MediaInfo);
             result.Quality.Quality.Should().Be(Quality.HDTV1080p);
+        }
+
+        [Test]
+        public void should_keep_br_disk_when_media_info_indicates_2160p()
+        {
+            const string title = "The.Hunger.Games.The.Ballad.Of.Songbirds.And.Snakes.2023.UHD.BluRay.2160p.HEVC.Atmos.TrueHD.7.1-PANAM";
+            Mocker.SetConstant<IEnumerable<IAugmentQuality>>(new IAugmentQuality[]
+            {
+                new AugmentQualityFromDownloadClientItem(),
+                new AugmentQualityFromMediaInfo(LogManager.GetCurrentClassLogger())
+            });
+
+            var localMovie = new LocalMovie
+            {
+                DownloadClientMovieInfo = Parser.Parser.ParseMovieTitle(title),
+                MediaInfo = new MediaInfoModel { Width = 3840, Height = 2160 }
+            };
+
+            var result = Subject.Aggregate(localMovie, new DownloadClientItem { Title = title });
+
+            result.Quality.Quality.Should().Be(Quality.BRDISK);
+            result.Quality.ResolutionDetectionSource.Should().Be(QualityDetectionSource.MediaInfo);
         }
 
         [Test]
